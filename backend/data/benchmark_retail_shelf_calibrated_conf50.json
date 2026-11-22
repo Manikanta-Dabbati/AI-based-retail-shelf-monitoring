@@ -1,0 +1,126 @@
+{
+  "status": "EVALUATION_COMPLETE",
+  "dataset_dir": "backend/data/benchmark_retail_shelf",
+  "total_evaluated_images": 10,
+  "evaluation_mode": "class_agnostic",
+  "raw_pipeline": {
+    "precision": 0.7677,
+    "recall": 0.9075,
+    "f1_score": 0.8317,
+    "map50": 0.8143,
+    "map50_95": 0.5194,
+    "count_mae": 6.1,
+    "count_rmse": 7.52,
+    "true_positives": 304,
+    "false_positives": 92,
+    "false_negatives": 31,
+    "total_gt": 335,
+    "total_preds": 396,
+    "mean_latency_ms": 550.32,
+    "min_latency_ms": 149.75,
+    "max_latency_ms": 4072.11,
+    "per_image": [
+      {
+        "image": "C1_P01_N1_S3_2_JPG.rf.2a4b6986fbf8a837c9fe2b639f688648.jpg",
+        "gt_count": 15,
+        "pred_count": 22,
+        "count_error": 7,
+        "tp": 15,
+        "fp": 7,
+        "fn": 0,
+        "latency_ms": 4072.11
+      },
+      {
+        "image": "C1_P01_N2_S2_1_JPG.rf.75fabab5ef6cf89e96239f9b485cf7ae.jpg",
+        "gt_count": 10,
+        "pred_count": 20,
+        "count_error": 10,
+        "tp": 10,
+        "fp": 10,
+        "fn": 0,
+        "latency_ms": 152.56
+      },
+      {
+        "image": "C1_P01_N2_S3_1_JPG.rf.baa15acde818a3eb563fa854b1cb0c33.jpg",
+        "gt_count": 15,
+        "pred_count": 21,
+        "count_error": 6,
+        "tp": 15,
+        "fp": 6,
+        "fn": 0,
+        "latency_ms": 162.28
+      },
+      {
+        "image": "C1_P02_N4_S2_1_JPG.rf.bde873c78e08eab384d6ad9d9f07027f.jpg",
+        "gt_count": 18,
+        "pred_count": 31,
+        "count_error": 13,
+        "tp": 18,
+        "fp": 13,
+        "fn": 0,
+        "latency_ms": 149.75
+      },
+      {
+        "image": "C1_P03_N1_S2_2_JPG.rf.b58aa4bf7795cbdd723997397d69e419.jpg",
+        "gt_count": 30,
+        "pred_count": 31,
+        "count_error": 1,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0,
+        "latency_ms": 150.23
+      },
+      {
+        "image": "C1_P03_N1_S3_1_JPG.rf.0af8994324c95f72a699e70ec2efe719.jpg",
+        "gt_count": 45,
+        "pred_count": 45,
+        "count_error": 0,
+        "tp": 16,
+        "fp": 29,
+        "fn": 29,
+        "latency_ms": 151.51
+      },
+      {
+        "image": "C1_P03_N2_S2_1_JPG.rf.db798f003ca3fe912370c3dbf54c199d.jpg",
+        "gt_count": 28,
+        "pred_count": 28,
+        "count_error": 0,
+        "tp": 28,
+        "fp": 0,
+        "fn": 0,
+        "latency_ms": 169.62
+      },
+      {
+        "image": "C1_P03_N3_S2_1_JPG.rf.5df0df92c7018ab1423ff180c547db44.jpg",
+        "gt_count": 30,
+        "pred_count": 41,
+        "count_error": 11,
+        "tp": 29,
+        "fp": 12,
+        "fn": 1,
+        "latency_ms": 151.11
+      },
+      {
+        "image": "C1_P04_N1_S5_2_JPG.rf.26630e4a2d2e8d7a84a4f6c4018fe343.jpg",
+        "gt_count": 82,
+        "pred_count": 90,
+        "count_error": 8,
+        "tp": 81,
+        "fp": 9,
+        "fn": 1,
+        "latency_ms": 178.02
+      },
+      {
+        "image": "C1_P06_N1_S5_1_JPG.rf.222fdf20a72f045e8e63d1877d759980.jpg",
+        "gt_count": 62,
+        "pred_count": 67,
+        "count_error": 5,
+        "tp": 62,
+        "fp": 5,
+        "fn": 0,
+        "latency_ms": 166.0
+      }
+    ]
+  },
+  "clahe_pipeline": null
+}

@@ -1,0 +1,11 @@
+# Retail Product-Facing Detection Dataset
+# License: CC BY 4.0 (Roboflow Universe: retail-object-detection-hqe40)
+# Single Generic Class: product_facing
+
+path: "backend/data/retail_dataset"
+train: "images/train"
+val: "images/val"
+
+nc: 1
+names:
+  0: product_facing

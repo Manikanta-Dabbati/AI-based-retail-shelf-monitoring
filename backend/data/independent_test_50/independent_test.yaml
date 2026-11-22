@@ -1,0 +1,12 @@
+# Independent Retail Shelf Generalization Benchmark
+# License: CC BY 4.0
+# Cameras: C1 (iPhone 5S), C2 (iPhone 4), C3 (Sony Cybershot), C4 (Nikon Coolpix), plus empty shelf control
+
+path: "backend/data/independent_test_50"
+train: "images"
+val: "images"
+test: "images"
+
+nc: 1
+names:
+  0: product_facing

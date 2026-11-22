@@ -1,0 +1,69 @@
+# Python & Virtual Environments
+venv/
+backend/venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Caching
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+*.cache
+*.cache.npy
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Databases & Backups (Preserve synthetic demo data, exclude runtime/forensic sqlite artifacts)
+*.db-journal
+*.db-wal
+*.db-shm
+backend/data/*.db.bak
+backend/data/isolated_browser_test.db*
+backend/data/retail_inventory.db
+backend/data/browser_verification.db*
+
+# Uploads & Temporary Media (Keep folder structure, exclude runtime uploads)
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/outputs/*
+!backend/data/outputs/.gitkeep
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

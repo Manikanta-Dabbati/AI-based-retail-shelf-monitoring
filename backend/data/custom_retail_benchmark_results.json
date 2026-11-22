@@ -1,0 +1,244 @@
+{
+  "status": "EVALUATION_COMPLETE",
+  "dataset_dir": "backend/data/benchmark_retail_shelf",
+  "total_evaluated_images": 10,
+  "evaluation_mode": "class_agnostic",
+  "raw_pipeline": {
+    "precision": 0.7215,
+    "recall": 0.8896,
+    "f1_score": 0.7968,
+    "map50": 0.8143,
+    "map50_95": 0.5194,
+    "count_mae": 7.8,
+    "count_rmse": 9.23,
+    "true_positives": 298,
+    "false_positives": 115,
+    "false_negatives": 37,
+    "total_gt": 335,
+    "total_preds": 413,
+    "mean_latency_ms": 726.65,
+    "min_latency_ms": 176.98,
+    "max_latency_ms": 5446.33,
+    "per_image": [
+      {
+        "image": "C1_P01_N1_S3_2_JPG.rf.2a4b6986fbf8a837c9fe2b639f688648.jpg",
+        "gt_count": 15,
+        "pred_count": 24,
+        "count_error": 9,
+        "tp": 15,
+        "fp": 9,
+        "fn": 0,
+        "latency_ms": 5446.33
+      },
+      {
+        "image": "C1_P01_N2_S2_1_JPG.rf.75fabab5ef6cf89e96239f9b485cf7ae.jpg",
+        "gt_count": 10,
+        "pred_count": 23,
+        "count_error": 13,
+        "tp": 10,
+        "fp": 13,
+        "fn": 0,
+        "latency_ms": 187.84
+      },
+      {
+        "image": "C1_P01_N2_S3_1_JPG.rf.baa15acde818a3eb563fa854b1cb0c33.jpg",
+        "gt_count": 15,
+        "pred_count": 21,
+        "count_error": 6,
+        "tp": 15,
+        "fp": 6,
+        "fn": 0,
+        "latency_ms": 205.1
+      },
+      {
+        "image": "C1_P02_N4_S2_1_JPG.rf.bde873c78e08eab384d6ad9d9f07027f.jpg",
+        "gt_count": 18,
+        "pred_count": 31,
+        "count_error": 13,
+        "tp": 18,
+        "fp": 13,
+        "fn": 0,
+        "latency_ms": 242.48
+      },
+      {
+        "image": "C1_P03_N1_S2_2_JPG.rf.b58aa4bf7795cbdd723997397d69e419.jpg",
+        "gt_count": 30,
+        "pred_count": 31,
+        "count_error": 1,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0,
+        "latency_ms": 191.94
+      },
+      {
+        "image": "C1_P03_N1_S3_1_JPG.rf.0af8994324c95f72a699e70ec2efe719.jpg",
+        "gt_count": 45,
+        "pred_count": 48,
+        "count_error": 3,
+        "tp": 12,
+        "fp": 36,
+        "fn": 33,
+        "latency_ms": 193.68
+      },
+      {
+        "image": "C1_P03_N2_S2_1_JPG.rf.db798f003ca3fe912370c3dbf54c199d.jpg",
+        "gt_count": 28,
+        "pred_count": 28,
+        "count_error": 0,
+        "tp": 28,
+        "fp": 0,
+        "fn": 0,
+        "latency_ms": 191.86
+      },
+      {
+        "image": "C1_P03_N3_S2_1_JPG.rf.5df0df92c7018ab1423ff180c547db44.jpg",
+        "gt_count": 30,
+        "pred_count": 43,
+        "count_error": 13,
+        "tp": 29,
+        "fp": 14,
+        "fn": 1,
+        "latency_ms": 176.98
+      },
+      {
+        "image": "C1_P04_N1_S5_2_JPG.rf.26630e4a2d2e8d7a84a4f6c4018fe343.jpg",
+        "gt_count": 82,
+        "pred_count": 95,
+        "count_error": 13,
+        "tp": 80,
+        "fp": 15,
+        "fn": 2,
+        "latency_ms": 241.97
+      },
+      {
+        "image": "C1_P06_N1_S5_1_JPG.rf.222fdf20a72f045e8e63d1877d759980.jpg",
+        "gt_count": 62,
+        "pred_count": 69,
+        "count_error": 7,
+        "tp": 61,
+        "fp": 8,
+        "fn": 1,
+        "latency_ms": 188.29
+      }
+    ]
+  },
+  "clahe_pipeline": {
+    "precision": 0.7153,
+    "recall": 0.8925,
+    "f1_score": 0.7942,
+    "map50": 0.8073,
+    "map50_95": 0.5057,
+    "count_mae": 8.3,
+    "count_rmse": 9.99,
+    "true_positives": 299,
+    "false_positives": 119,
+    "false_negatives": 36,
+    "total_gt": 335,
+    "total_preds": 418,
+    "mean_latency_ms": 193.15,
+    "min_latency_ms": 175.61,
+    "max_latency_ms": 223.94,
+    "per_image": [
+      {
+        "image": "C1_P01_N1_S3_2_JPG.rf.2a4b6986fbf8a837c9fe2b639f688648.jpg",
+        "gt_count": 15,
+        "pred_count": 24,
+        "count_error": 9,
+        "tp": 15,
+        "fp": 9,
+        "fn": 0,
+        "latency_ms": 183.43
+      },
+      {
+        "image": "C1_P01_N2_S2_1_JPG.rf.75fabab5ef6cf89e96239f9b485cf7ae.jpg",
+        "gt_count": 10,
+        "pred_count": 25,
+        "count_error": 15,
+        "tp": 10,
+        "fp": 15,
+        "fn": 0,
+        "latency_ms": 196.13
+      },
+      {
+        "image": "C1_P01_N2_S3_1_JPG.rf.baa15acde818a3eb563fa854b1cb0c33.jpg",
+        "gt_count": 15,
+        "pred_count": 21,
+        "count_error": 6,
+        "tp": 15,
+        "fp": 6,
+        "fn": 0,
+        "latency_ms": 223.94
+      },
+      {
+        "image": "C1_P02_N4_S2_1_JPG.rf.bde873c78e08eab384d6ad9d9f07027f.jpg",
+        "gt_count": 18,
+        "pred_count": 32,
+        "count_error": 14,
+        "tp": 18,
+        "fp": 14,
+        "fn": 0,
+        "latency_ms": 195.01
+      },
+      {
+        "image": "C1_P03_N1_S2_2_JPG.rf.b58aa4bf7795cbdd723997397d69e419.jpg",
+        "gt_count": 30,
+        "pred_count": 32,
+        "count_error": 2,
+        "tp": 30,
+        "fp": 2,
+        "fn": 0,
+        "latency_ms": 175.61
+      },
+      {
+        "image": "C1_P03_N1_S3_1_JPG.rf.0af8994324c95f72a699e70ec2efe719.jpg",
+        "gt_count": 45,
+        "pred_count": 46,
+        "count_error": 1,
+        "tp": 12,
+        "fp": 34,
+        "fn": 33,
+        "latency_ms": 183.94
+      },
+      {
+        "image": "C1_P03_N2_S2_1_JPG.rf.db798f003ca3fe912370c3dbf54c199d.jpg",
+        "gt_count": 28,
+        "pred_count": 28,
+        "count_error": 0,
+        "tp": 28,
+        "fp": 0,
+        "fn": 0,
+        "latency_ms": 181.88
+      },
+      {
+        "image": "C1_P03_N3_S2_1_JPG.rf.5df0df92c7018ab1423ff180c547db44.jpg",
+        "gt_count": 30,
+        "pred_count": 44,
+        "count_error": 14,
+        "tp": 29,
+        "fp": 15,
+        "fn": 1,
+        "latency_ms": 198.68
+      },
+      {
+        "image": "C1_P04_N1_S5_2_JPG.rf.26630e4a2d2e8d7a84a4f6c4018fe343.jpg",
+        "gt_count": 82,
+        "pred_count": 96,
+        "count_error": 14,
+        "tp": 81,
+        "fp": 15,
+        "fn": 1,
+        "latency_ms": 197.74
+      },
+      {
+        "image": "C1_P06_N1_S5_1_JPG.rf.222fdf20a72f045e8e63d1877d759980.jpg",
+        "gt_count": 62,
+        "pred_count": 70,
+        "count_error": 8,
+        "tp": 61,
+        "fp": 9,
+        "fn": 1,
+        "latency_ms": 195.14
+      }
+    ]
+  }
+}
