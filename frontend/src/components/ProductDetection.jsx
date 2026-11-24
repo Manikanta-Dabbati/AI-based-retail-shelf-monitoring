@@ -125,16 +125,16 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
       <div className="panel-header">
         <div>
           <h2 className="panel-title">
-            <Cpu size={22} color="#3b82f6" />
-            <span>AI Computer Vision Product Detection</span>
+            <Cpu size={22} color="#f472b6" />
+            <span>AI Shelf Camera Scanner</span>
           </h2>
           <p style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
-            Ultralytics YOLOv8 & OpenCV neural inference pipeline for retail shelf auditing.
+            Scan shelf photos or videos to count items, detect empty gaps, and check restock needs.
           </p>
         </div>
 
         {/* Media Mode Selector */}
-        <div style={{ display: 'flex', background: '#0b1120', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+        <div style={{ display: 'flex', background: 'var(--bg-secondary)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <button
             type="button"
             className={`btn btn-sm ${mediaMode === 'IMAGE' ? 'btn-primary' : 'btn-secondary'}`}
@@ -172,10 +172,10 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
         {/* Left Form Column */}
         <div>
           {/* Model Selection Card */}
-          <div style={{ marginBottom: '1.25rem', padding: '0.85rem 1rem', background: '#0b1120', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+          <div style={{ marginBottom: '1.25rem', padding: '0.85rem 1rem', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
               <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Sparkles size={16} color="#3b82f6" />
+                <Sparkles size={16} color="#f472b6" />
                 <span>YOLOv8 Neural Detection Model</span>
               </div>
               <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: detectionMode === 'retail' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.2)', color: detectionMode === 'retail' ? '#10b981' : '#94a3b8', fontWeight: 600 }}>
@@ -221,7 +221,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
 
           <form onSubmit={handleRunInference}>
             <div className="form-group">
-              <label className="form-label">Target Shelf Bay Location</label>
+              <label className="form-label">Select Store Shelf to Scan</label>
               <select
                 className="form-select"
                 value={shelfLocation}
@@ -240,7 +240,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div className="form-group">
-                <label className="form-label">Target Object Class</label>
+                <label className="form-label">Product Type to Detect</label>
                 <select
                   className="form-select"
                   value={targetClass}
@@ -261,7 +261,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
 
               <div className="form-group">
                 <label className="form-label">
-                  Confidence Threshold: {Math.round(confidence * 100)}%
+                  Detection Sensitivity: {Math.round(confidence * 100)}%
                 </label>
                 <input
                   type="range"
@@ -285,13 +285,13 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
                 />
                 <label htmlFor="claheToggle" style={{ fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <Sparkles size={14} color="#f59e0b" />
-                  <span>CLAHE Contrast Lighting Enhancement (for dim aisles)</span>
+                  <span>Improve Low-Light Visibility (for dark shelves)</span>
                 </label>
               </div>
             ) : (
               <div className="form-group">
                 <label className="form-label">
-                  Keyframe Sampling Rate: Every {sampleInterval} frames
+                  Video Scan Frequency: Every {sampleInterval} frames
                 </label>
                 <input
                   type="range"
@@ -310,14 +310,14 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
               className="dropzone"
               onClick={() => document.getElementById('media-upload-input').click()}
             >
-              <UploadCloud size={40} color="#3b82f6" style={{ margin: '0 auto 0.5rem' }} />
+              <UploadCloud size={40} color="#f472b6" style={{ margin: '0 auto 0.5rem' }} />
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                Click or Drop Shelf {mediaMode === 'IMAGE' ? 'Photograph' : 'Video Stream'}
+                Click or Drop Shelf {mediaMode === 'IMAGE' ? 'Photo' : 'Video'}
               </div>
               <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.3rem' }}>
                 {mediaMode === 'IMAGE'
-                  ? 'Accepts JPEG, PNG, WebP (Higher resolution enhances small bottle detection)'
-                  : 'Accepts MP4, AVI, MOV (Video frame extraction and batch inference)'}
+                  ? 'Accepts JPEG, PNG, WebP shelf photos'
+                  : 'Accepts MP4, AVI, MOV shelf videos'}
               </div>
               <input
                 id="media-upload-input"
@@ -329,7 +329,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
             </div>
 
             {selectedFile && (
-              <div style={{ marginTop: '0.75rem', fontSize: '0.82rem', color: '#60a5fa', fontWeight: 600 }}>
+              <div style={{ marginTop: '0.75rem', fontSize: '0.82rem', color: '#f9a8d4', fontWeight: 600 }}>
                 Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
               </div>
             )}
@@ -346,7 +346,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
               <span>
                 {loading
                   ? `Processing ${mediaMode === 'IMAGE' ? 'Image' : 'Video'} via YOLO...`
-                  : `Run YOLO Detection on ${shelfLocation}`}
+                  : `Scan ${shelfLocation} with AI Camera`}
               </span>
             </button>
           </form>
@@ -358,8 +358,8 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '1rem' }}>Processed Neural Vision Output</div>
-                  <div style={{ fontSize: '0.75rem', color: '#60a5fa', fontWeight: 600, marginTop: '2px' }}>
+                  <div style={{ fontWeight: 800, fontSize: '1rem' }}>AI Camera Scan Result</div>
+                  <div style={{ fontSize: '0.75rem', color: '#f9a8d4', fontWeight: 600, marginTop: '2px' }}>
                     Engine: {result.model_name || (result.detection_mode === 'retail' ? 'retail_product_facing_best.pt' : 'yolov8n.pt')} ({result.detection_mode?.toUpperCase() || 'RETAIL'})
                   </div>
                 </div>
@@ -380,10 +380,19 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
 
               {/* Real-time Telemetry Metrics & Observation Banners */}
               {result.is_duplicate_scan && (
-                <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', background: 'rgba(59, 130, 246, 0.15)', border: '1px solid rgba(59, 130, 246, 0.4)', borderRadius: '8px', color: '#93c5fd', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Info size={18} color="#3b82f6" style={{ flexShrink: 0 }} />
+                <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', background: 'rgba(244, 114, 182, 0.15)', border: '1px solid rgba(244, 114, 182, 0.4)', borderRadius: '8px', color: '#fbcfe8', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Info size={18} color="#f472b6" style={{ flexShrink: 0 }} />
                   <div>
                     <strong>Repeated Image Observation:</strong> Identical image content detected (SHA-256 match). Observation logged without advancing physical confirmation counters.
+                  </div>
+                </div>
+              )}
+
+              {result.empty_spaces_count > 0 && (
+                <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.35)', borderRadius: '8px', color: '#fda4af', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <AlertTriangle size={18} color="#f43f5e" style={{ flexShrink: 0 }} />
+                  <div>
+                    <strong>Visual Shelf Gap Detection:</strong> Located <strong>{result.empty_spaces_count} empty shelf space(s)</strong>. Dashed demarcation lines indicate approximately <strong>~{result.estimated_missing_items} missing product facing(s)</strong>.
                   </div>
                 </div>
               )}
@@ -417,7 +426,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
               )}
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', marginTop: '1rem' }}>
-                <div style={{ background: '#0b1120', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
+                <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
                     {result.media_type === 'VIDEO' ? 'Aggregated Video Facings' : 'Camera Visual Facings'}
                   </div>
@@ -429,7 +438,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
                   </div>
                 </div>
 
-                <div style={{ background: '#0b1120', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
+                <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
                     {result.media_type === 'VIDEO' ? 'Video Visual Fill' : 'Scan Visual Fill'}
                   </div>
@@ -447,15 +456,15 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
                   </div>
                 </div>
 
-                <div style={{ background: '#0b1120', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
+                <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Trusted Physical Stock</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#3b82f6' }}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#f472b6' }}>
                     {result.current_stock ?? 0} / {result.max_capacity}
                   </div>
                   <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>Store Stock State</div>
                 </div>
 
-                <div style={{ background: '#0b1120', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
+                <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Store Stock Health</div>
                   {(() => {
                     const physicalHealth = getPhysicalStockHealth(
@@ -483,6 +492,16 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
                     );
                   })()}
                 </div>
+
+                <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: '10px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Empty Space Gaps</div>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: (result.empty_spaces_count > 0) ? '#f43f5e' : '#10b981' }}>
+                    {result.empty_spaces_count ?? 0} gaps
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>
+                    ~{result.estimated_missing_items ?? 0} missing units
+                  </div>
+                </div>
               </div>
 
               <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: '#64748b', textAlign: 'center' }}>
@@ -498,20 +517,20 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
               </div>
 
               {/* AI Model & Telemetry Verification Card */}
-              <div style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: '#0b1120', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.8rem' }}>
+              <div style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: 'var(--bg-secondary)', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.8rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                   <div style={{ fontWeight: 700, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Sparkles size={14} color="#3b82f6" />
+                    <Sparkles size={14} color="#f472b6" />
                     <span>AI Model & Telemetry Verification</span>
                   </div>
                   <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 600, background: 'rgba(16, 185, 129, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
                     Verified Architecture
                   </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.6rem', color: '#cbd5e1' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.6rem', color: 'var(--text-secondary)' }}>
                   <div>
                     <span style={{ color: '#94a3b8' }}>Current Image Confidence: </span>
-                    <strong style={{ color: '#60a5fa' }}>
+                    <strong style={{ color: '#f9a8d4' }}>
                       {result.detections?.length > 0
                         ? `${(result.detections.reduce((acc, d) => acc + d.confidence, 0) / result.detections.length * 100).toFixed(1)}% (mean across ${result.detections.length} boxes)`
                         : 'N/A (0 detections)'}
@@ -563,7 +582,7 @@ export default function ProductDetection({ inventory, initialLocation, onDetecti
               {/* Bounding Boxes Detail Table */}
               {result.detections?.length > 0 && (
                 <div style={{ marginTop: '1.25rem' }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', color: '#cbd5e1' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
                     Localized Bounding Boxes ({result.detections.length} objects)
                   </div>
                   <div style={{ maxHeight: '160px', overflowY: 'auto', overflowX: 'auto' }}>

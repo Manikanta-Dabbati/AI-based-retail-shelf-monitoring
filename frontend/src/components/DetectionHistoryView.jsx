@@ -73,7 +73,7 @@ export default function DetectionHistoryView() {
       <div className="panel-header">
         <div>
           <h2 className="panel-title">
-            <History size={22} color="#3b82f6" />
+            <History size={22} color="#f472b6" />
             <span>Computer Vision Detection History</span>
           </h2>
           <p style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
@@ -148,9 +148,9 @@ export default function DetectionHistoryView() {
                     <span
                       className="badge"
                       style={{
-                        background: item.media_type === 'IMAGE' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-                        color: item.media_type === 'IMAGE' ? '#60a5fa' : '#c084fc',
-                        border: `1px solid ${item.media_type === 'IMAGE' ? 'rgba(59, 130, 246, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`,
+                        background: item.media_type === 'IMAGE' ? 'rgba(244, 114, 182, 0.15)' : 'rgba(168, 85, 247, 0.15)',
+                        color: item.media_type === 'IMAGE' ? '#f9a8d4' : '#c084fc',
+                        border: `1px solid ${item.media_type === 'IMAGE' ? 'rgba(244, 114, 182, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`,
                       }}
                     >
                       {item.media_type === 'IMAGE' ? <ImageIcon size={12} /> : <Video size={12} />}
@@ -158,7 +158,7 @@ export default function DetectionHistoryView() {
                     </span>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#f8fafc' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-primary)' }}>
                       <MapPin size={13} color="#94a3b8" />
                       <span>{item.shelf_location || 'N/A'}</span>
                     </div>
@@ -170,14 +170,14 @@ export default function DetectionHistoryView() {
                           <span
                             key={cls}
                             style={{
-                              background: '#0b1120',
+                              background: 'var(--bg-secondary)',
                               border: '1px solid var(--border-color)',
                               padding: '0.15rem 0.5rem',
                               borderRadius: '4px',
                               fontSize: '0.78rem',
                             }}
                           >
-                            <strong style={{ color: '#60a5fa' }}>{cnt}</strong> {cls}
+                            <strong style={{ color: '#f9a8d4' }}>{cnt}</strong> {cls}
                           </span>
                         ))}
                       </div>
@@ -185,7 +185,7 @@ export default function DetectionHistoryView() {
                       <span style={{ color: '#ef4444', fontSize: '0.8rem', fontWeight: 600 }}>0 objects detected</span>
                     )}
                   </td>
-                  <td style={{ fontWeight: 800, color: '#fff', fontSize: '0.95rem' }}>
+                  <td style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
                     {item.total_detected}
                   </td>
                   <td style={{ fontSize: '0.82rem', color: '#10b981', fontWeight: 600 }}>
@@ -247,7 +247,7 @@ export default function DetectionHistoryView() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontSize: '0.85rem' }}>
-                Total Localized Objects: <strong style={{ color: '#3b82f6' }}>{activeMedia.total_detected}</strong>
+                Total Localized Objects: <strong style={{ color: '#f472b6' }}>{activeMedia.total_detected}</strong>
               </div>
               <a
                 href={getMediaUrl(activeMedia.annotated_path)}

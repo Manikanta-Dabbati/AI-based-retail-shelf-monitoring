@@ -185,7 +185,7 @@ export default function AlertsView({ alerts, onAlertsUpdated }) {
             checked={unresolvedOnly}
             onChange={(e) => setUnresolvedOnly(e.target.checked)}
           />
-          <label htmlFor="unresolvedFilter" style={{ fontSize: '0.85rem', cursor: 'pointer', color: '#cbd5e1' }}>
+          <label htmlFor="unresolvedFilter" style={{ fontSize: '0.85rem', cursor: 'pointer', color: 'var(--text-secondary)' }}>
             Show unresolved alerts only
           </label>
         </div>
@@ -222,7 +222,7 @@ export default function AlertsView({ alerts, onAlertsUpdated }) {
                   <tr key={alert.id} style={{ opacity: alert.is_resolved ? 0.55 : 1 }}>
                     <td>{getSeverityBadge(alert)}</td>
                     <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#60a5fa' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#f9a8d4' }}>
                         <MapPin size={13} color="#94a3b8" />
                         <span>{alert.shelf_location || alert.shelf_code || 'General'}</span>
                       </div>

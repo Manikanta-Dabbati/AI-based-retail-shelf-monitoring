@@ -45,6 +45,9 @@ class ImageDetectionResponse(BaseModel):
     scan_visual_status: Optional[str] = None
     foreign_items: Optional[List[str]] = []
     foreign_count: Optional[int] = 0
+    empty_spaces_count: Optional[int] = 0
+    estimated_missing_items: Optional[int] = 0
+    empty_spaces: Optional[List[Dict[str, Any]]] = []
     detections: List[BoundingBox]
     alerts_triggered: List[str]
     processing_time_ms: float

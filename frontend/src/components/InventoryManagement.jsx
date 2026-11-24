@@ -211,7 +211,7 @@ export default function InventoryManagement({ products, inventory, onDataChanged
       <div className="panel-header">
         <div>
           <h2 className="panel-title">
-            <ShoppingBag size={22} color="#3b82f6" />
+            <ShoppingBag size={22} color="#f472b6" />
             <span>Retail Inventory & Planogram Catalog</span>
           </h2>
           <p style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
@@ -262,14 +262,14 @@ export default function InventoryManagement({ products, inventory, onDataChanged
         <table className="custom-table">
           <thead>
             <tr>
-              <th>SKU</th>
+              <th>Product Code (SKU)</th>
               <th>Product Name</th>
               <th>Category</th>
-              <th>YOLO Class</th>
+              <th>Detection Type</th>
               <th>Price</th>
-              <th>On-Shelf Stock</th>
-              <th>Min Threshold</th>
-              <th>Stock Health</th>
+              <th>Recorded Stock</th>
+              <th>Low Stock Alert at</th>
+              <th>Stock Condition</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -282,7 +282,7 @@ export default function InventoryManagement({ products, inventory, onDataChanged
 
               return (
                 <tr key={p.id}>
-                  <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#60a5fa' }}>
+                  <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#f9a8d4' }}>
                     {p.sku}
                   </td>
                   <td>
@@ -510,7 +510,7 @@ export default function InventoryManagement({ products, inventory, onDataChanged
 
             <form onSubmit={handleAuditSubmit}>
               <div style={{ marginBottom: '1rem', fontSize: '0.85rem', color: '#94a3b8' }}>
-                Performing cycle count on shelf bay <strong style={{ color: '#60a5fa' }}>{auditTarget.shelf_location}</strong> for <strong style={{ color: '#f8fafc' }}>{auditTarget.product_name}</strong>.
+                Performing cycle count on shelf bay <strong style={{ color: '#f9a8d4' }}>{auditTarget.shelf_location}</strong> for <strong style={{ color: 'var(--text-primary)' }}>{auditTarget.product_name}</strong>.
               </div>
 
               <div className="form-group">

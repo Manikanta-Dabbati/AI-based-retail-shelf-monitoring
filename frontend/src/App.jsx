@@ -39,6 +39,20 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
   const [globalError, setGlobalError] = useState(null);
 
+  // Theme Management (Dark vs. White / Light)
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('retail_theme') || 'dark';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('retail_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   const loadData = useCallback(async () => {
     setSyncing(true);
     setGlobalError(null);
@@ -91,6 +105,8 @@ export default function App() {
         alertCount={unresolvedAlertsCount}
         onRefresh={loadData}
         syncing={syncing}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main className="app-container" style={{ flex: 1 }}>
@@ -101,7 +117,7 @@ export default function App() {
             onClick={() => setActiveTab('dashboard')}
           >
             <LayoutDashboard size={18} />
-            <span>Dashboard</span>
+            <span>Store Overview</span>
           </button>
 
           <button
@@ -109,7 +125,7 @@ export default function App() {
             onClick={() => setActiveTab('detection')}
           >
             <Cpu size={18} />
-            <span>Product Detection</span>
+            <span>Camera Scanner</span>
           </button>
 
           <button
@@ -117,7 +133,7 @@ export default function App() {
             onClick={() => setActiveTab('inventory')}
           >
             <Layers size={18} />
-            <span>Inventory Management</span>
+            <span>Products & Stock</span>
           </button>
 
           <button
@@ -125,7 +141,7 @@ export default function App() {
             onClick={() => setActiveTab('alerts')}
           >
             <Bell size={18} />
-            <span>Alerts</span>
+            <span>Stock Alerts</span>
             {unresolvedAlertsCount > 0 && (
               <span className="tab-badge">{unresolvedAlertsCount}</span>
             )}
@@ -136,7 +152,7 @@ export default function App() {
             onClick={() => setActiveTab('history')}
           >
             <History size={18} />
-            <span>Detection History</span>
+            <span>Scan History</span>
           </button>
         </div>
 

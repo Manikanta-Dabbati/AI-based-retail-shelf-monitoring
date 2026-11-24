@@ -57,7 +57,7 @@ async def stream_read_bounded(upload_file: UploadFile, max_bytes: int, label: st
 )
 async def detect_image(
     file: UploadFile = File(..., description="Shelf image file (JPEG, PNG, WebP)"),
-    shelf_location: str = Form("SHELF-A1", description="Shelf location / bay identifier"),
+    shelf_location: str = Form("Shelf 1 - Mineral Water", description="Shelf location / bay identifier"),
     confidence_threshold: float = Form(0.50, ge=0.05, le=1.0, description="Detection confidence threshold"),
     enhance_lighting: bool = Form(True, description="Apply CLAHE lighting contrast enhancement"),
     target_class: Optional[str] = Form(None, description="Optional target class e.g. 'bottle' or 'product_facing'"),
@@ -202,6 +202,14 @@ async def detect_image(
     else:
         scan_stat = "STOCKED"
 
+    empty_spaces = ImageProcessor.detect_empty_spaces(
+        image_shape=processed_img.shape[:2],
+        detections=all_detections,
+        target_class=target_class,
+    )
+    empty_spaces_count = len(empty_spaces)
+    estimated_missing_items = sum(s.get("estimated_missing", 1) for s in empty_spaces)
+
     return ImageDetectionResponse(
         media_type="IMAGE",
         detection_mode=mode,
@@ -227,6 +235,9 @@ async def detect_image(
         scan_visual_status=scan_stat,
         foreign_items=foreign_items,
         foreign_count=len(foreign_items),
+        empty_spaces_count=empty_spaces_count,
+        estimated_missing_items=estimated_missing_items,
+        empty_spaces=empty_spaces,
         detections=all_detections,
         alerts_triggered=alert_messages,
         processing_time_ms=processing_time,
@@ -240,7 +251,7 @@ async def detect_image(
 )
 async def detect_video(
     file: UploadFile = File(..., description="Retail shelf video (MP4, AVI, MOV)"),
-    shelf_location: str = Form("SHELF-A1", description="Shelf location / bay identifier"),
+    shelf_location: str = Form("Shelf 1 - Mineral Water", description="Shelf location / bay identifier"),
     confidence_threshold: float = Form(0.50, ge=0.05, le=1.0, description="Detection confidence threshold"),
     target_class: Optional[str] = Form(None, description="Optional target object class e.g. 'bottle' or 'product_facing'"),
     detection_mode: str = Form("retail", description="Detection mode: 'retail' or 'coco'"),

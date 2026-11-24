@@ -60,3 +60,32 @@ def test_image_processor_pipeline():
     )
     assert annotated.shape == fake_frame.shape
     assert annotated is not None
+
+
+def test_empty_space_detection():
+    # Two bottles with a gap large enough to fit 2 missing items
+    # Box 1: x=50..150 (width 100), Box 2: x=350..450 (width 100) -> Gap: 200px -> ~2 items fit
+    detections = [
+        {"x1": 50, "y1": 100, "x2": 150, "y2": 300, "confidence": 0.92, "class_name": "bottle"},
+        {"x1": 350, "y1": 105, "x2": 450, "y2": 295, "confidence": 0.89, "class_name": "bottle"},
+    ]
+    empty_spaces = ImageProcessor.detect_empty_spaces(
+        image_shape=(600, 800),
+        detections=detections,
+        target_class="bottle",
+    )
+    assert len(empty_spaces) == 1
+    assert empty_spaces[0]["x1"] == 150
+    assert empty_spaces[0]["x2"] == 350
+    assert empty_spaces[0]["estimated_missing"] == 2
+
+    # Draw empty spaces and verify output integrity
+    test_img = np.full((600, 800, 3), 50, dtype=np.uint8)
+    drawn = ImageProcessor.draw_bounding_boxes(
+        image=test_img,
+        detections=detections,
+        target_class="bottle",
+        draw_empty_spaces=True,
+    )
+    assert drawn.shape == test_img.shape
+    assert drawn is not None

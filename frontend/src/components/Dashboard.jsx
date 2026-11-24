@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Package,
   Layers,
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   BarChart3,
   PieChart as PieIcon,
+  Search,
 } from 'lucide-react';
 import {
   BarChart,
@@ -33,6 +34,7 @@ const STATUS_COLORS = {
 };
 
 export default function Dashboard({ summary, products, inventory, onNavigateTab }) {
+  const [searchTerm, setSearchTerm] = useState('');
   const totalProducts = products?.length || summary?.monitored_products || 0;
   const totalDetected = summary?.total_units_on_shelf ?? summary?.total_items_on_shelf ?? 0;
   const oosCount = summary?.out_of_stock_count ?? summary?.out_of_stock_shelves ?? 0;
@@ -63,37 +65,49 @@ export default function Dashboard({ summary, products, inventory, onNavigateTab 
     { name: 'Overstocked', value: statusCounts.OVERSTOCKED, color: STATUS_COLORS.OVERSTOCKED },
   ].filter((item) => item.value > 0);
 
+  const filteredInventory = (inventory || []).filter((item) => {
+    const loc = (item.shelf_location || item.shelf_code || '').toLowerCase();
+    const prod = (item.product_name || item.target_sku || '').toLowerCase();
+    const sku = (item.product_sku || '').toLowerCase();
+    const q = searchTerm.toLowerCase();
+    return loc.includes(q) || prod.includes(q) || sku.includes(q);
+  });
+
   return (
     <div>
       {/* KPI Stat Cards */}
       <div className="stat-grid">
         <StatCard
-          title="TOTAL CATALOG PRODUCTS"
+          title="TOTAL STORE PRODUCTS"
           value={totalProducts}
-          subtext="Active SKUs mapped to YOLO classes"
+          subtext="10 active products across store aisles"
           icon={Package}
-          color="#3b82f6"
+          color="#f472b6"
+          badge="10 Shelves"
         />
         <StatCard
-          title="DETECTED ON-SHELF UNITS"
+          title="TOTAL ITEMS ON SHELVES"
           value={totalDetected}
-          subtext={`${occupancy.toFixed(1)}% storewide shelf fill rate`}
+          subtext={`${occupancy.toFixed(1)}% storewide shelf fill level`}
           icon={Layers}
           color="#10b981"
+          badge={`${occupancy.toFixed(0)}% Fill Level`}
         />
         <StatCard
-          title="LOW-STOCK PRODUCTS"
+          title="LOW STOCK SHELVES"
           value={lowStockCount}
-          subtext="Bays below 30% minimum threshold"
+          subtext="Shelves needing restock soon"
           icon={TrendingDown}
           color="#f59e0b"
+          badge={lowStockCount > 0 ? "Needs Restock" : "Optimal"}
         />
         <StatCard
-          title="OUT-OF-STOCK BAYS"
+          title="EMPTY SHELVES"
           value={oosCount}
-          subtext="Critical empty shelves requiring restock"
+          subtext="Empty shelves needing immediate restock"
           icon={ShieldAlert}
           color="#ef4444"
+          badge={oosCount > 0 ? "Out of Stock" : "Zero Stockouts"}
         />
       </div>
 
@@ -102,31 +116,35 @@ export default function Dashboard({ summary, products, inventory, onNavigateTab 
         {/* Left: Bar Chart of Capacity vs Stock */}
         <div className="chart-card">
           <div className="chart-title">
-            <BarChart3 size={18} color="#3b82f6" />
+            <BarChart3 size={18} color="#f472b6" />
             <span>Shelf Stock vs. Physical Capacity</span>
           </div>
           <div style={{ width: '100%', height: 280 }}>
             {barChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barChartData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                  <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                  <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#1e293b',
-                      borderColor: 'rgba(255,255,255,0.1)',
-                      borderRadius: '8px',
-                      color: '#fff',
+                      backgroundColor: 'var(--bg-card)',
+                      borderColor: 'var(--border-color)',
+                      borderRadius: '10px',
+                      color: 'var(--text-primary)',
+                      backdropFilter: 'blur(12px)',
+                      boxShadow: 'var(--glass-shadow-hover)',
                     }}
+                    itemStyle={{ color: 'var(--text-primary)' }}
+                    labelStyle={{ color: 'var(--accent-color)', fontWeight: 700 }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                  <Bar dataKey="current" name="Detected Stock" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="capacity" name="Max Capacity" fill="#334155" radius={[4, 4, 0, 0]} />
+                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: 'var(--text-secondary)' }} />
+                  <Bar dataKey="current" name="Detected Stock" fill="#f472b6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="capacity" name="Max Capacity" fill="rgba(244, 114, 182, 0.22)" stroke="rgba(244, 114, 182, 0.45)" strokeWidth={1} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)' }}>
                 No inventory telemetry data available
               </div>
             )}
@@ -158,17 +176,20 @@ export default function Dashboard({ summary, products, inventory, onNavigateTab 
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#1e293b',
-                      borderColor: 'rgba(255,255,255,0.1)',
-                      borderRadius: '8px',
-                      color: '#fff',
+                      backgroundColor: 'var(--bg-card)',
+                      borderColor: 'var(--border-color)',
+                      borderRadius: '10px',
+                      color: 'var(--text-primary)',
+                      backdropFilter: 'blur(12px)',
+                      boxShadow: 'var(--glass-shadow-hover)',
                     }}
+                    itemStyle={{ color: 'var(--text-primary)' }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '11px', bottom: '0' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', bottom: '0', color: 'var(--text-secondary)' }} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)' }}>
                 No status breakdown available
               </div>
             )}
@@ -180,41 +201,61 @@ export default function Dashboard({ summary, products, inventory, onNavigateTab 
       <div className="panel">
         <div className="panel-header">
           <div className="panel-title">
-            <Package size={20} color="#3b82f6" />
-            <span>Real-time Shelf Bay Planogram & Stock Audits</span>
+            <Package size={20} color="#f472b6" />
+            <span>Store Shelves & Stock Monitoring (10 Shelves)</span>
           </div>
-          <button className="btn btn-primary btn-sm" onClick={() => onNavigateTab('detection')}>
-            <span>Launch Computer Vision Scanner</span>
-            <ArrowRight size={14} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{ position: 'relative', width: '220px' }}>
+              <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+              <input
+                type="text"
+                placeholder="Search shelf or product..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="form-input"
+                style={{ padding: '0.45rem 0.75rem 0.45rem 2rem', fontSize: '0.82rem', height: '36px' }}
+              />
+            </div>
+            <button className="btn btn-primary btn-sm" onClick={() => onNavigateTab('detection')}>
+              <span>Open Camera Scanner</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
 
         <div className="table-responsive">
           <table className="custom-table">
             <thead>
               <tr>
-                <th>Shelf Location</th>
-                <th>Assigned Product SKU</th>
-                <th>Total Stock</th>
-                <th>Camera Facings</th>
+                <th>Shelf Name</th>
+                <th>Product Name</th>
+                <th>Store Stock</th>
+                <th>Items on Shelf</th>
                 <th>Capacity</th>
-                <th>Fill Rate</th>
-                <th>Status</th>
-                <th>Quick Action</th>
+                <th>Fill Level</th>
+                <th>Stock Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
-              {(inventory || []).map((item) => {
-                const current = item.current_stock ?? item.detected_count ?? 0;
-                const facings = item.visible_facings ?? item.detected_count ?? current;
-                const cap = item.max_capacity ?? item.capacity ?? 20;
-                const rate = item.occupancy_rate ?? ((current / cap) * 100);
+              {filteredInventory.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                    No shelf bays found matching "{searchTerm}"
+                  </td>
+                </tr>
+              ) : (
+                filteredInventory.map((item) => {
+                  const current = item.current_stock ?? item.detected_count ?? 0;
+                  const facings = item.visible_facings ?? item.detected_count ?? current;
+                  const cap = item.max_capacity ?? item.capacity ?? 20;
+                  const rate = item.occupancy_rate ?? ((current / cap) * 100);
                 const status = item.status || 'NORMAL';
                 const location = item.shelf_location || item.shelf_code;
 
                 return (
                   <tr key={item.id || location}>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#60a5fa' }}>
+                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#f9a8d4' }}>
                       {location}
                     </td>
                     <td>
@@ -253,12 +294,12 @@ export default function Dashboard({ summary, products, inventory, onNavigateTab 
                         className="btn btn-secondary btn-sm"
                         onClick={() => onNavigateTab('detection', location)}
                       >
-                        Audit Bay
+                        Scan Shelf
                       </button>
                     </td>
                   </tr>
                 );
-              })}
+              }))}
             </tbody>
           </table>
         </div>

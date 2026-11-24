@@ -1,15 +1,15 @@
 import React from 'react';
-import { Store, Activity, Bell, RefreshCw } from 'lucide-react';
+import { Store, Activity, Bell, RefreshCw, Sun, Moon } from 'lucide-react';
 
-export default function Navbar({ health, alertCount, onRefresh, syncing }) {
+export default function Navbar({ health, alertCount, onRefresh, syncing, theme = 'dark', onToggleTheme }) {
   const isHealthy = health?.status === 'healthy';
 
   return (
     <nav className="navbar">
       <div className="brand" onClick={() => window.location.reload()}>
-        <Store size={26} color="#3b82f6" />
+        <Store size={26} color="#f472b6" style={{ filter: 'drop-shadow(0 0 8px rgba(244, 114, 182, 0.6))' }} />
         <span>
-          RETAIL<span style={{ color: '#3b82f6' }}>VISION</span> AI
+          RETAIL<span style={{ background: 'linear-gradient(135deg, #f472b6, #fbcfe8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 900 }}>VISION</span> AI
         </span>
         <span className="brand-badge">Intelligence System</span>
       </div>
@@ -39,6 +39,22 @@ export default function Navbar({ health, alertCount, onRefresh, syncing }) {
             <span>{alertCount} Active Alerts</span>
           </div>
         )}
+
+        <button
+          className="theme-toggle-btn"
+          onClick={onToggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          aria-label="Toggle theme mode"
+        >
+          <div className={`theme-toggle-option ${theme === 'dark' ? 'active' : ''}`}>
+            <Moon size={13} />
+            <span>Dark</span>
+          </div>
+          <div className={`theme-toggle-option ${theme === 'light' ? 'active' : ''}`}>
+            <Sun size={13} />
+            <span>Light</span>
+          </div>
+        </button>
 
         <button
           className="btn btn-secondary btn-sm"

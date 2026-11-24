@@ -28,6 +28,9 @@ class OpenCVImageProcessor:
     COLOR_CRITICAL = (0, 0, 255)       # Red for empty / critical
     COLOR_PANEL_BG = (28, 25, 23)      # Dark Charcoal for HUD banner
     COLOR_TEXT = (255, 255, 255)       # White
+    COLOR_EMPTY_BORDER = (80, 80, 240) # Coral / Red for empty slot boundaries
+    COLOR_EMPTY_TINT = (60, 50, 220)   # Translucent shading for empty slot area
+    COLOR_EMPTY_BADGE = (40, 30, 200)  # Badge background for empty slot pill
 
     @staticmethod
     def read_image_from_bytes(image_bytes: bytes) -> np.ndarray:
@@ -61,6 +64,222 @@ class OpenCVImageProcessor:
         enhanced = cv2.cvtColor(merged, cv2.COLOR_LAB2BGR)
         return enhanced
 
+    @staticmethod
+    def _draw_dashed_line(
+        img: np.ndarray,
+        pt1: Tuple[int, int],
+        pt2: Tuple[int, int],
+        color: Tuple[int, int, int],
+        thickness: int = 1,
+        dash_len: int = 6,
+    ):
+        """Draws a dashed anti-aliased line between pt1 and pt2."""
+        x1, y1 = pt1
+        x2, y2 = pt2
+        dist = float(np.hypot(x2 - x1, y2 - y1))
+        if dist <= 0:
+            return
+        dashes = max(1, int(dist / dash_len))
+        for i in range(0, dashes, 2):
+            start = (int(x1 + (x2 - x1) * (i / dashes)), int(y1 + (y2 - y1) * (i / dashes)))
+            end_idx = min(i + 1, dashes)
+            end = (int(x1 + (x2 - x1) * (end_idx / dashes)), int(y1 + (y2 - y1) * (end_idx / dashes)))
+            cv2.line(img, start, end, color, thickness, cv2.LINE_AA)
+
+    @classmethod
+    def _draw_dashed_rect(
+        cls,
+        img: np.ndarray,
+        pt1: Tuple[int, int],
+        pt2: Tuple[int, int],
+        color: Tuple[int, int, int],
+        thickness: int = 2,
+        dash_len: int = 8,
+    ):
+        """Draws a dashed rectangle outline."""
+        x1, y1 = pt1
+        x2, y2 = pt2
+        cls._draw_dashed_line(img, (x1, y1), (x2, y1), color, thickness, dash_len)
+        cls._draw_dashed_line(img, (x2, y1), (x2, y2), color, thickness, dash_len)
+        cls._draw_dashed_line(img, (x2, y2), (x1, y2), color, thickness, dash_len)
+        cls._draw_dashed_line(img, (x1, y2), (x1, y1), color, thickness, dash_len)
+
+    @classmethod
+    def detect_empty_spaces(
+        cls,
+        image_shape: Tuple[int, int],
+        detections: List[Dict[str, Any]],
+        target_class: Optional[str] = None,
+        min_gap_ratio: float = 1.25,
+    ) -> List[Dict[str, Any]]:
+        """
+        Identifies empty space intervals and gaps on retail shelves between detected product facings.
+        Estimates how many missing items could fit into each detected void.
+
+        Args:
+            image_shape: (height, width) of the source image.
+            detections: List of detection dictionaries (x1, y1, x2, y2, confidence, class_name).
+            target_class: Optional expected class name.
+            min_gap_ratio: Ratio of gap_width / median_width required to qualify as empty space (default 1.25).
+
+        Returns:
+            List of empty space dictionaries:
+            [{
+                "x1": int, "y1": int, "x2": int, "y2": int,
+                "gap_width": int,
+                "estimated_missing": int,
+                "row_index": int,
+            }]
+        """
+        target_boxes = []
+        for det in detections:
+            cls_name = det.get("class_name", "").lower()
+            is_target = (
+                (target_class is None)
+                or (cls_name == target_class.lower())
+                or (cls_name == "product_facing")
+            )
+            if is_target:
+                target_boxes.append(det)
+
+        if len(target_boxes) < 2:
+            return []
+
+        # Calculate median dimensions of detected product facings
+        widths = [max(1, int(d["x2"]) - int(d["x1"])) for d in target_boxes]
+        heights = [max(1, int(d["y2"]) - int(d["y1"])) for d in target_boxes]
+        median_w = float(np.median(widths))
+        median_h = float(np.median(heights))
+
+        if median_w <= 0 or median_h <= 0:
+            return []
+
+        # Cluster boxes into horizontal shelf tiers / rows
+        # Sort by vertical center: (y1 + y2) / 2
+        sorted_by_y = sorted(target_boxes, key=lambda b: (float(b["y1"]) + float(b["y2"])) / 2.0)
+        rows: List[List[Dict[str, Any]]] = []
+
+        for box in sorted_by_y:
+            cy = (float(box["y1"]) + float(box["y2"])) / 2.0
+            assigned = False
+            for row in rows:
+                row_cy = float(np.mean([(float(b["y1"]) + float(b["y2"])) / 2.0 for b in row]))
+                # Boxes belong to same shelf row if vertical centers are within 0.55 * median_height
+                if abs(cy - row_cy) < (0.55 * median_h):
+                    row.append(box)
+                    assigned = True
+                    break
+            if not assigned:
+                rows.append([box])
+
+        empty_spaces: List[Dict[str, Any]] = []
+
+        for row_idx, row in enumerate(rows):
+            if len(row) < 2:
+                continue
+            # Sort products in this shelf row from left to right
+            row_sorted = sorted(row, key=lambda b: int(b["x1"]))
+
+            for i in range(len(row_sorted) - 1):
+                box_left = row_sorted[i]
+                box_right = row_sorted[i + 1]
+
+                gap_x1 = int(box_left["x2"])
+                gap_x2 = int(box_right["x1"])
+                gap_w = gap_x2 - gap_x1
+
+                # If horizontal gap is at least 1.25x the median product width
+                if gap_w >= (min_gap_ratio * median_w):
+                    estimated_missing = max(1, int(round(gap_w / median_w)))
+                    gap_y1 = max(0, int(min(float(box_left["y1"]), float(box_right["y1"]))))
+                    gap_y2 = min(image_shape[0], int(max(float(box_left["y2"]), float(box_right["y2"]))))
+
+                    empty_spaces.append({
+                        "x1": gap_x1,
+                        "y1": gap_y1,
+                        "x2": gap_x2,
+                        "y2": gap_y2,
+                        "gap_width": gap_w,
+                        "estimated_missing": estimated_missing,
+                        "row_index": row_idx,
+                    })
+
+        return empty_spaces
+
+    @classmethod
+    def draw_empty_spaces(
+        cls,
+        image: np.ndarray,
+        empty_spaces: List[Dict[str, Any]],
+    ) -> np.ndarray:
+        """
+        Draws visual markers for empty shelf slots:
+        - Semi-transparent tinted highlight in the void area
+        - Dashed border outlining the missing space
+        - Vertical slot demarcation lines for each estimated missing unit
+        - Badge pill stating: "EMPTY (~N missing)"
+        """
+        if not empty_spaces:
+            return image
+
+        annotated = image.copy()
+        h, w = image.shape[:2]
+
+        # 1. Subtle tinted overlay for all empty spaces
+        overlay = annotated.copy()
+        for space in empty_spaces:
+            x1, y1 = space["x1"], space["y1"]
+            x2, y2 = space["x2"], space["y2"]
+            cv2.rectangle(overlay, (x1, y1), (x2, y2), cls.COLOR_EMPTY_TINT, -1)
+        cv2.addWeighted(overlay, 0.18, annotated, 0.82, 0, annotated)
+
+        # 2. Draw dashed borders, internal slot dividers, and badges
+        for space in empty_spaces:
+            x1, y1 = space["x1"], space["y1"]
+            x2, y2 = space["x2"], space["y2"]
+            missing = space.get("estimated_missing", 1)
+            gap_w = x2 - x1
+
+            # Outer dashed rectangle
+            cls._draw_dashed_rect(annotated, (x1, y1), (x2, y2), cls.COLOR_EMPTY_BORDER, thickness=2, dash_len=8)
+
+            # Internal slot demarcation vertical dashed lines
+            if missing > 1:
+                slot_w = gap_w / float(missing)
+                for k in range(1, missing):
+                    div_x = int(x1 + k * slot_w)
+                    cls._draw_dashed_line(annotated, (div_x, y1), (div_x, y2), cls.COLOR_EMPTY_BORDER, thickness=1, dash_len=5)
+
+            # Badge pill label: "EMPTY (~N missing)"
+            label = f"EMPTY (~{missing} missing)" if missing > 1 else "EMPTY (~1 missing)"
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.45
+            (txt_w, txt_h), _ = cv2.getTextSize(label, font, font_scale, 1)
+
+            # Center badge horizontally above/inside the slot
+            badge_x1 = max(0, x1 + (gap_w - txt_w - 10) // 2)
+            badge_y1 = max(0, y1 - txt_h - 8)
+            badge_y2 = y1
+
+            # If badge goes above image, put it inside top of slot
+            if badge_y1 <= 0:
+                badge_y1 = y1
+                badge_y2 = y1 + txt_h + 8
+
+            cv2.rectangle(annotated, (badge_x1, badge_y1), (badge_x1 + txt_w + 10, badge_y2), cls.COLOR_EMPTY_BADGE, cv2.FILLED)
+            cv2.putText(
+                annotated,
+                label,
+                (badge_x1 + 5, badge_y2 - 4),
+                font,
+                font_scale,
+                (255, 255, 255),
+                1,
+                cv2.LINE_AA,
+            )
+
+        return annotated
+
     @classmethod
     def draw_bounding_boxes(
         cls,
@@ -68,15 +287,17 @@ class OpenCVImageProcessor:
         detections: List[Dict[str, Any]],
         target_class: Optional[str] = None,
         shelf_info: Optional[Dict[str, Any]] = None,
+        draw_empty_spaces: bool = True,
     ) -> np.ndarray:
         """
-        Draws bounding boxes, confidence tags, and the retail intelligence HUD header.
+        Draws bounding boxes, confidence tags, empty space voids, and the retail intelligence HUD header.
 
         Args:
             image: OpenCV BGR image array.
             detections: List of detection dictionaries (x1, y1, x2, y2, confidence, class_name).
             target_class: Optional expected class name to color green vs orange for foreign items.
             shelf_info: Metadata dictionary for HUD banner (shelf_location, capacity, occupancy_rate, status).
+            draw_empty_spaces: Whether to detect and render empty shelf gaps with estimated missing items.
 
         Returns:
             Annotated OpenCV image array.
@@ -85,7 +306,18 @@ class OpenCVImageProcessor:
         target_detections = []
         foreign_detections = []
 
-        # 1. Classify and draw each localized bounding box
+        # 1. Detect and render visual empty spaces / voids in the shelf gaps
+        empty_spaces = []
+        if draw_empty_spaces:
+            empty_spaces = cls.detect_empty_spaces(
+                image_shape=image.shape[:2],
+                detections=detections,
+                target_class=target_class,
+            )
+            if empty_spaces:
+                annotated = cls.draw_empty_spaces(annotated, empty_spaces)
+
+        # 2. Classify and draw each localized bounding box
         for det in detections:
             x1, y1, x2, y2 = int(det["x1"]), int(det["y1"]), int(det["x2"]), int(det["y2"])
             cls_name = det.get("class_name", "item")
@@ -130,17 +362,21 @@ class OpenCVImageProcessor:
                 cv2.LINE_AA,
             )
 
-        # 2. Render HUD Dashboard Header using target-facing count (never raw/foreign detections)
+        # 3. Render HUD Dashboard Header using target-facing count and empty slot summary
         if shelf_info:
             target_count = len(target_detections)
             foreign_count = len(foreign_detections)
             foreign_labels = [d.get("class_name", "foreign") for d in foreign_detections]
+            empty_count = len(empty_spaces)
+            estimated_missing = sum(s.get("estimated_missing", 1) for s in empty_spaces)
             annotated = cls._draw_hud_banner(
                 annotated,
                 shelf_info,
                 detected_count=target_count,
                 foreign_count=foreign_count,
                 foreign_labels=foreign_labels,
+                empty_spaces_count=empty_count,
+                estimated_missing=estimated_missing,
             )
 
         return annotated
@@ -156,6 +392,8 @@ class OpenCVImageProcessor:
         detected_count: int,
         foreign_count: int = 0,
         foreign_labels: Optional[List[str]] = None,
+        empty_spaces_count: int = 0,
+        estimated_missing: int = 0,
     ) -> np.ndarray:
         """Renders an analytical banner at the top of the annotated image."""
         height, width = image.shape[:2]
@@ -201,6 +439,10 @@ class OpenCVImageProcessor:
         facings_label = "Frame Facings" if is_video else "Visual Facings"
         phys_stock = shelf_info.get("current_stock")
 
+        empty_str = ""
+        if empty_spaces_count > 0:
+            empty_str = f"  |  Empty Gaps: {empty_spaces_count} (~{estimated_missing} missing)"
+
         foreign_str = ""
         if foreign_count > 0:
             if foreign_labels:
@@ -210,9 +452,9 @@ class OpenCVImageProcessor:
                 foreign_str = f"  |  Foreign: {foreign_count}"
 
         if phys_stock is not None:
-            metrics_text = f"{facings_label}: {detected_count}/{capacity} ({scan_occupancy:.1f}%){foreign_str}  |  Store Physical Stock: {phys_stock} units"
+            metrics_text = f"{facings_label}: {detected_count}/{capacity} ({scan_occupancy:.1f}%){empty_str}{foreign_str}  |  Store Physical Stock: {phys_stock} units"
         else:
-            metrics_text = f"{facings_label}: {detected_count}/{capacity} items  |  Scan Fill: {scan_occupancy:.1f}%{foreign_str}"
+            metrics_text = f"{facings_label}: {detected_count}/{capacity} items  |  Scan Fill: {scan_occupancy:.1f}%{empty_str}{foreign_str}"
         cv2.putText(image, metrics_text, (15, 52), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (200, 200, 200), 1, cv2.LINE_AA)
 
         return image
