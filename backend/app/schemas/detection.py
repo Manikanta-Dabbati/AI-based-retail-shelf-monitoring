@@ -32,7 +32,6 @@ class ImageDetectionResponse(BaseModel):
     target_count: int
     visible_facings: Optional[int] = 0
     estimated_minimum_stock: Optional[int] = 0
-    estimated_minimum_stock: Optional[int] = 0
     facing_status: Optional[str] = "NORMAL"
     confidence_status: Optional[str] = "CONFIRMED"
     is_duplicate_scan: Optional[bool] = False

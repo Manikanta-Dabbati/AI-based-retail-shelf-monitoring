@@ -6,8 +6,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18.2+-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.2+-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-74%20Passed-success.svg)](backend/tests/)
+[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-74%20Passed%20%7C%201%20Skipped-success.svg)](backend/tests/)
 [![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-9%20Passed-success.svg)](frontend/tests/)
+[![Status](https://img.shields.io/badge/Core%20Idea-End--to--End%20Verified-brightgreen.svg)](#feature-status)
 
 An enterprise-grade computer vision and inventory intelligence platform designed for automated retail shelf monitoring, planogram compliance tracking, real-time out-of-stock (OOS) detection, and automated restocking dispatch.
 
@@ -79,6 +80,22 @@ The **AI-Based Retail Shelf Monitoring and Inventory Intelligence System** bridg
 
 ---
 
+## Feature Status
+
+| Capability | Status | Notes |
+|---|---|---|
+| Fine-tuned YOLOv8n Retail Detection + COCO Fallback | Implemented | `retail_product_facing_best.pt` + `yolov8n.pt`, CLAHE enhancement |
+| Video Keyframe Sweep (Non-Overcounting) | Implemented | Peak/median aggregation, H.264 playback |
+| Decoupled Visual Telemetry vs. Physical Stock Ledger (`INV-01`–`INV-04`) | Implemented | 2-scan zero confirmation, ghost-stock & mixed-SKU flags, associate audit API |
+| Duplicate Scan Deduplication (`SEC-05`) | Implemented | Unconditional SHA-256 hash comparison (`media_hash == last_image_hash`) |
+| Alerts Lifecycle & Detection History | Implemented | Deduplication, acknowledge/resolve, immutable audit trail |
+| React 18 + Vite + Recharts Dashboard (Desktop + LAN) | Implemented | Dual themes, 10 shelves, empty-space detection, proxies API cleanly via Vite `--host 0.0.0.0` |
+| Camera Tamper / Low-Luminance Guard (`SEC-06`) | Planned | Documented design target; not yet implemented in `backend/app/` |
+| Time-Windowed Deduplication (60s window) | Planned | Current check suppresses consecutive identical hashes without TTL |
+| Auth / RBAC, Docker & CI/CD | Planned | Local single-store demo profile today (CORS includes `*`) |
+
+---
+
 ## 2. Real Retail Problem Being Solved
 
 In supermarket operations, stockouts cause an estimated \$1 trillion in lost retail sales globally each year:
@@ -126,7 +143,7 @@ retail-shelf-monitoring/
 │   ├── weights/
 │   │   ├── retail_product_facing_best.pt # Fine-tuned YOLOv8n Retail Detector (3.13M parameters)
 │   │   └── yolov8n.pt                # Base pretrained COCO weights
-│   ├── tests/                        # Automated Pytest Suite (74 Tests)
+│   ├── tests/                        # Automated Pytest Suite (74 passed, 1 skipped)
 │   │   ├── conftest.py               # Isolated ephemeral test DB harness
 │   │   ├── test_inventory_integrity_gate.py # Authoritative physical-stock boundary tests
 │   │   ├── test_retail_intelligence_scenarios.py # Edge-case retail scenario regressions
@@ -219,10 +236,11 @@ To prevent confusion between distinct evaluation datasets, the benchmarks have s
 | **True Positives (TP)** | 0 / 335 items | 298 / 335 items | **304 / 335 items** |
 | **False Positives (FP)** | 7 | 115 | **92 (-20.0%)** |
 | **False Negatives (FN)** | 335 | 37 | **31** |
-| **Localization Precision** | 0.00% | 72.18% | **76.77% (+4.59%)** |
+| **Localization Precision** | 0.00% | 72.15% | **76.77% (+4.62%)** |
 | **Localization Recall** | 0.00% | 88.96% | **90.75% (+1.79%)** |
-| **F1-Score** | 0.00% | 79.69% | **83.17% (+3.48%)** |
-| **mAP@0.50** | 0.99% | 87.27% | **88.40%** |
+| **F1-Score** | 0.00% | 79.68% | **83.17% (+3.49%)** |
+| **mAP@0.50** | 0.99% | 81.43% | **81.43%** |
+| **mAP@0.50:0.95** | — | 51.94% | **51.94%** |
 | **Counting MAE** | 33.50 units | 7.80 units | **6.10 units (-21.8% error)** |
 
 #### Canonical 10-Image Manifest Breakdown (`conf=0.35, iou=0.50`)
@@ -323,9 +341,9 @@ stateDiagram-v2
 4. **Two-Scan Stockout Confirmation State Machine (`INV-04`):**  
    A single scan detecting 0 facings on a previously stocked shelf is classified as `UNCONFIRMED_ZERO` (`SUSPECTED_STOCKOUT`). Trusted stock is preserved. Only when a **second consecutive, distinct scan** confirms 0 facings does the system transition to `CONFIRMED_FACINGS_EMPTY` and escalate an alert.
 5. **Duplicate Scan Deduplication (`SEC-05`):**  
-   Every uploaded frame is fingerprinted via SHA-256 (`media_hash`). If an identical image is uploaded within 60 seconds, the system logs the observation without advancing stockout confirmation counters.
-6. **Camera Tamper & Illumination Safety (`SEC-06`):**  
-   If an image has near-zero luminance (mean pixel brightness $< 15$), the system identifies camera obstruction or dark room conditions, aborting stockout alerts and generating a hardware maintenance warning.
+   Every uploaded frame is fingerprinted via SHA-256 (`media_hash`). If an identical image matches the previous scan (`inv.last_image_hash`), the system logs the observation without advancing stockout confirmation counters. *(A 60-second TTL window is planned.)*
+6. **Camera Tamper & Illumination Safety (`SEC-06` — Planned):**  
+   Low-luminance frame rejection (mean pixel brightness $< 15$) is planned for a future release and is not yet enforced in `backend/app/`.
 
 ---
 
@@ -399,30 +417,33 @@ You can run the platform in two terminals:
 # Initialize pristine demo database (optional, pre-seeded)
 python backend/scripts/create_demo_db.py
 
-# Launch FastAPI backend
-python backend/run.py
+# Launch FastAPI backend (add --demo to use the synthetic demo database)
+python backend/run.py --demo
 ```
 - API Server: `http://127.0.0.1:8000`
 - Interactive OpenAPI Docs: `http://127.0.0.1:8000/docs`
-- Health Status: `http://127.0.0.1:8000/api/v1/health`
+- Health Status: `http://127.0.0.1:8000/health`
 
-### Terminal 2: React Frontend
+### Terminal 2: React Frontend (Desktop + Local Network)
 
 ```bash
 cd frontend
+# Desktop only:
 npm run dev
+# Desktop + phones/tablets on same LAN (API calls route through Vite proxy):
+npx vite --host 0.0.0.0 --port 5173
 ```
-- Web Application: `http://localhost:5173`
+- Web Application: `http://localhost:5173` (or `http://<your-PC-LAN-IP>:5173` on mobile)
 
 ---
 
 ## 14. Verification & Testing
 
-### Backend Automated Test Suite (74 Tests)
+### Backend Automated Test Suite (74 passed, 1 skipped)
 ```bash
 pytest -v backend/tests
 ```
-Executes all 74 unit, integration, and scenario tests in an isolated ephemeral database.
+Runs the pytest unit, integration, and scenario suite against an isolated ephemeral SQLite database (`conftest.py`).
 
 ### Frontend Test Suite (9 Tests) & Production Build
 ```bash
