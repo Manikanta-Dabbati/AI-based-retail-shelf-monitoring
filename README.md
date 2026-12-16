@@ -4,7 +4,7 @@
 
 Compare camera observations with verified stock using Python and FastAPI.
 
-[View demonstration](https://manikanta-dabbati.github.io/mr-j3-portfolio/#AI-based-retail-shelf-monitoring) · [Engineering notes](docs/portfolio/CASE-STUDY.md) · [Implementation](backend/app/services/inventory_service.py)
+[View demonstration](https://manikanta-dabbati.github.io/#AI-based-retail-shelf-monitoring) · [Engineering notes](docs/portfolio/CASE-STUDY.md) · [Implementation](backend/app/services/inventory_service.py)
 
 ![Retail Shelf Monitoring application screen](docs/portfolio/result.png)
 
